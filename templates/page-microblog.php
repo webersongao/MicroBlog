@@ -28,10 +28,10 @@ if ($mb_header_tpl) {
     get_header();
 }
 ?>
-<div class="container">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="mb-page-template<?php echo mbfun_page_background_enabled() ? ' mb-page-theme-shell' : ''; ?>">
+<div class="<?php echo esc_attr(sanitize_html_class((string) mbfun_theme_support('wrapper_outer'))); ?>">
+	<div class="<?php echo esc_attr(sanitize_html_class((string) mbfun_theme_support('wrapper_middle'))); ?>">
+		<div class="<?php echo esc_attr(sanitize_html_class((string) mbfun_theme_support('wrapper_inner'))); ?>">
+			<div class="mb-page-template<?php echo mbfun_page_background_enabled() ? ' ' . esc_attr(sanitize_html_class((string) mbfun_theme_support('shell_class'))) : ''; ?>">
 				<?php echo $mb_header; // phpcs:ignore WordPress.Security.EscapeOutput -- 内部已逐项转义。 ?>
 				<?php if ($mb_content_before) : ?>
 					<div class="mb-page-content"><?php echo $mb_content; // phpcs:ignore WordPress.Security.EscapeOutput -- the_content() 输出。 ?></div>

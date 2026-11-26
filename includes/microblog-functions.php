@@ -23,8 +23,9 @@ function mbfun_get_micropost_option($key = '', $default = false)
 function mbfun_get_micropost_list_settings()
 {
     $options  = mbfun_get_micropost_settings();
-    $per_page = isset($options['mb_codepost_num']) ? (int) $options['mb_codepost_num'] : 5;
-    $per_page = min(20, max(3, $per_page > 0 ? $per_page : 5));
+    $defaults = mbfun_list_defaults();
+    $per_page = isset($options['mb_codepost_num']) ? (int) $options['mb_codepost_num'] : $defaults['per_page'];
+    $per_page = min($defaults['per_page_max'], max($defaults['per_page_min'], $per_page > 0 ? $per_page : $defaults['per_page']));
     $bottom   = (isset($options['mb_content_bottom']) && is_array($options['mb_content_bottom']))
         ? $options['mb_content_bottom']
         : array();
@@ -41,7 +42,7 @@ function mbfun_get_micropost_list_settings()
 function mbfun_get_micropost_list_query($settings, $extra_args = array())
 {
     $args = array(
-        'post_type'      => 'micropost',
+        'post_type'      => mbfun_post_type(),
         'orderby'        => 'date',
         'order'          => 'DESC',
         'posts_per_page' => (int) $settings['per_page'],
@@ -147,7 +148,7 @@ function mbfun_get_micropost_slug($refresh = false)
     $slug = preg_replace('/[^a-z0-9]/', '', strtolower((string) sanitize_title($raw)));
 
     if ('' === $slug) {
-        $slug = 'microposts';
+        $slug = MICROBLOG_DEFAULT_SLUG;
     }
 
     return $slug;
@@ -166,9 +167,9 @@ function mbfun_update_microblog_display_module()
     }
 
     if (mbfun_get_general_option('mb_liveblog_regist', false)) {
-        register_post_type('microlive', mbfun_register_liveblog_args());
-    } elseif (post_type_exists('microlive')) {
-        unregister_post_type('microlive');
+        register_post_type(mbfun_live_post_type(), mbfun_register_liveblog_args());
+    } elseif (post_type_exists(mbfun_live_post_type())) {
+        unregister_post_type(mbfun_live_post_type());
     }
 }
 
@@ -226,10 +227,10 @@ function mbfun_micropost_excerpt_more()
 function mbfun_get_recent_microposts($paged = 1, $atts = array())
 {
     $args = wp_parse_args($atts, array(
-        'post_type'      => 'micropost',
+        'post_type'      => mbfun_post_type(),
         'orderby'        => 'date',
         'order'          => 'DESC',
-        'posts_per_page' => 10,
+        'posts_per_page' => mbfun_list_defaults()['fallback_query_limit'],
         'post_status'    => mbfun_get_micropost_types(),
         'paged'          => (int) $paged,
     ));
@@ -247,10 +248,10 @@ function mbfun_get_recent_microposts($paged = 1, $atts = array())
 function mbfun_get_recent_excerpt_microblogs($atts = array())
 {
     $args = wp_parse_args($atts, array(
-        'post_type'      => 'micropost',
+        'post_type'      => mbfun_post_type(),
         'orderby'        => 'date',
         'order'          => 'DESC',
-        'posts_per_page' => 10,
+        'posts_per_page' => mbfun_list_defaults()['fallback_query_limit'],
         'post_status'    => mbfun_get_micropost_types(),
         'paged'          => 1,
     ));
@@ -263,12 +264,14 @@ function mbfun_get_recent_excerpt_microblogs($atts = array())
     $result = array();
 
     foreach ($query->posts as $item) {
-        $result[] = array(
+        $entry = array(
             'title'        => get_the_title($item),
             'content'      => get_the_content(null, false, $item),
             'permalink'    => get_permalink($item),
             'publish_time' => get_the_date('Y年n月j日', $item),
         );
+
+        $result[] = apply_filters('microblog_recent_excerpt_entry', $entry, $item);
     }
 
     wp_reset_postdata();
@@ -387,12 +390,12 @@ function mbfun_maybe_flush_rewrite_rules()
         mbfun_get_general_option('mb_liveblog_regist', false) ? 'liveblog-on' : 'liveblog-off',
     )));
 
-    if (get_option('microblog_rewrite_signature') === $signature) {
+    if (get_option(MICROBLOG_OPTION_REWRITE) === $signature) {
         return false;
     }
 
     flush_rewrite_rules(false);
-    update_option('microblog_rewrite_signature', $signature);
+    update_option(MICROBLOG_OPTION_REWRITE, $signature);
 
     return true;
 }

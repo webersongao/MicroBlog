@@ -32,7 +32,8 @@
 }
 
 /* 令牌 */
-[data-color-mode="dark"] .mlb-liveblog[data-mlb-color-mode="auto"] {
+[data-color-mode="dark"] .mlb-liveblog[data-mlb-color-mode="auto"],
+body.mlb-theme-dark .mlb-liveblog[data-mlb-color-mode="auto"] {
 	--mlb-line: #3f3f3f;
 	--mlb-dot-bg: #232323;
 	--mlb-dot-border: #4a4a4a;
@@ -50,7 +51,8 @@
 /* 令牌 */
 @media (prefers-color-scheme: dark) {
 	[data-color-mode="auto"] .mlb-liveblog[data-mlb-color-mode="auto"],
-	html:not([data-color-mode]) .mlb-liveblog[data-mlb-color-mode="auto"] {
+	html:not([data-color-mode]) .mlb-liveblog[data-mlb-color-mode="auto"],
+	body.mlb-theme-auto .mlb-liveblog[data-mlb-color-mode="auto"] {
 		--mlb-line: #3f3f3f;
 		--mlb-dot-bg: #232323;
 		--mlb-dot-border: #4a4a4a;
@@ -270,13 +272,15 @@ ul.mlb-liveblog-list {
 	--mlb-followup-color: #8e8e8e;
 }
 
-[data-color-mode="dark"] .mlb-followup-title[data-mlb-color-mode="auto"] {
+[data-color-mode="dark"] .mlb-followup-title[data-mlb-color-mode="auto"],
+body.mlb-theme-dark .mlb-followup-title[data-mlb-color-mode="auto"] {
 	--mlb-followup-color: #8e8e8e;
 }
 
 @media (prefers-color-scheme: dark) {
 	[data-color-mode="auto"] .mlb-followup-title[data-mlb-color-mode="auto"],
-	html:not([data-color-mode]) .mlb-followup-title[data-mlb-color-mode="auto"] {
+	html:not([data-color-mode]) .mlb-followup-title[data-mlb-color-mode="auto"],
+	body.mlb-theme-auto .mlb-followup-title[data-mlb-color-mode="auto"] {
 		--mlb-followup-color: #8e8e8e;
 	}
 }

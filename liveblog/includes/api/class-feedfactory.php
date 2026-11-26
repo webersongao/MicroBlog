@@ -28,11 +28,11 @@ class FeedFactory {
 
 		$order = mlb_display_revert_sort() ? 'ASC' : 'DESC';
 		$args = array(
-			'post_type'  => 'microlive',
+			'post_type'  => mbfun_live_post_type(),
 			'showposts'  => -1,
 			'orderby'  => 'date',
 			'order'  => $order,
-			'meta_key'   => '_micro_live_post_id',
+			'meta_key'   => MICROBLOG_META_LIVE_POST,
 			'meta_value' => $liveblog_id,
 		);
 

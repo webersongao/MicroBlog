@@ -54,7 +54,7 @@ if (!class_exists('Micro_Liveblog')) {
         public function load_textdomain()
         {
             $mofile = sprintf('%1$s-%2$s.mo', MICROBLOG_DOMAIN, get_locale());
-            $mofile_global = WP_LANG_DIR . '/plugins/microblogs/' . $mofile;
+            $mofile_global = WP_LANG_DIR . '/plugins/' . mbfun_language_pack_dir() . '/' . $mofile;
             if (file_exists($mofile_global)) {
                 load_textdomain(MICROBLOG_DOMAIN, $mofile_global);
             } else {
@@ -71,7 +71,7 @@ if (!class_exists('Micro_Liveblog')) {
 
                 $screen = function_exists('get_current_screen') ? get_current_screen() : null;
 
-                if ($screen && 'post' === $screen->base && 'microlive' === $screen->post_type) {
+                if ($screen && 'post' === $screen->base && mbfun_live_post_type() === $screen->post_type) {
                     wp_enqueue_script('mlb-admin');
                     wp_enqueue_style('selectize');
 

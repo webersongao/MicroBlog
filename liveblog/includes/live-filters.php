@@ -112,7 +112,7 @@ function mlb_populate_herf_liveblog_column($column, $post_id)
 	if ($column !== 'mlb_liveblog') {
 		return;
 	}
-	$liveblog_id = get_post_meta($post_id, '_micro_live_post_id', true);
+	$liveblog_id = get_post_meta($post_id, MICROBLOG_META_LIVE_POST, true);
 
 	if (! empty($liveblog_id)) {
 		$url   = get_edit_post_link($liveblog_id);
@@ -172,7 +172,7 @@ function mlb_add_post_dropdown_filter_to_manage_posts()
 {
 	$current_screen = get_current_screen();
 
-	if (! $current_screen || 'edit' !== $current_screen->base || 'microlive' !== $current_screen->post_type) {
+	if (! $current_screen || 'edit' !== $current_screen->base || mbfun_live_post_type() !== $current_screen->post_type) {
 		return;
 	}
 
@@ -201,7 +201,7 @@ function mlb_handle_query_vars_for_post_filter($query)
 
 	$meta_query   = (array) $query->get('meta_query');
 	$meta_query[] = array(
-		'key'   => '_micro_live_post_id',
+		'key'   => MICROBLOG_META_LIVE_POST,
 		'value' => $state,
 	);
 

@@ -30,6 +30,8 @@ define('MICROBLOG_VERSION', '1.9.15');
 
 /* 加载顺序 */
 $microblog_includes = array(
+    'includes/config.php',
+    'includes/theme-support.php',
     'includes/microblog-settings.php',
     'includes/microblog-render.php',
     'includes/microblog-functions.php',
@@ -88,8 +90,8 @@ add_filter('plugin_action_links', 'microblog_setting_action_links', 10, 2);
 /* 激活时写入默认配置 */
 function microblog_plugin_data_activation()
 {
-    if (false === get_option('microblog_micropost_data')) {
-        add_option('microblog_micropost_data', array(
+    if (false === get_option(MICROBLOG_OPTION_MICROPOST)) {
+        add_option(MICROBLOG_OPTION_MICROPOST, array(
             'mb_title_show'     => true,
             'mb_date_format'    => 'date_human',
             'mb_content_bottom' => array('conbottomuser'),
@@ -99,6 +101,6 @@ function microblog_plugin_data_activation()
     mbfun_flush_settings_cache();
     mbfun_create_micropost_type();
     mbfun_maybe_flush_rewrite_rules();
-    update_option('microblog_plugin_version', MICROBLOG_VERSION);
+    update_option(MICROBLOG_OPTION_VERSION, MICROBLOG_VERSION);
 }
 register_activation_hook(__FILE__, 'microblog_plugin_data_activation');

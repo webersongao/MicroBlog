@@ -22,7 +22,7 @@ function mlb_is_valid_entry_parent($post_id)
 /* 服务端硬门 */
 function mlb_gate_new_entry_editor()
 {
-	if (! isset($_GET['post_type']) || 'microlive' !== $_GET['post_type']) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 仅读取用于路由。
+	if (! isset($_GET['post_type']) || mbfun_live_post_type() !== $_GET['post_type']) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 仅读取用于路由。
 		return;
 	}
 

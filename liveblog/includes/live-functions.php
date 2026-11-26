@@ -71,12 +71,12 @@ function mbfun_get_live_liveblog_sources($only_with_entries = false)
 
 	if ($only_with_entries) {
 		$entries = get_posts(array(
-			'post_type'      => 'microlive',
+			'post_type'      => mbfun_live_post_type(),
 			'post_status'    => 'any',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
-			'meta_key'       => '_micro_live_post_id',
+			'meta_key'       => MICROBLOG_META_LIVE_POST,
 		));
 
 		if (! $entries) {
@@ -88,7 +88,7 @@ function mbfun_get_live_liveblog_sources($only_with_entries = false)
 		$parents = array();
 
 		foreach ($entries as $entry_id) {
-			$parent_id = (int) get_post_meta($entry_id, '_micro_live_post_id', true);
+			$parent_id = (int) get_post_meta($entry_id, MICROBLOG_META_LIVE_POST, true);
 
 			if ($parent_id) {
 				$parents[$parent_id] = $parent_id;
@@ -119,7 +119,7 @@ function mbfun_get_live_liveblog_sources($only_with_entries = false)
 /* 读取前台显示模式 */
 function mlb_get_display_mode($post_id)
 {
-	$value = get_post_meta($post_id, '_micro_post_live_enable', true);
+	$value = get_post_meta($post_id, MICROBLOG_META_LIVE_ENABLE, true);
 
 	if ('auto' === $value) {
 		return 'auto';
@@ -147,12 +147,12 @@ function mlb_has_liveblog_entries($post_id)
 	}
 
 	$entries = get_posts(array(
-		'post_type'        => 'microlive',
+		'post_type'        => mbfun_live_post_type(),
 		'post_status'      => 'any',
 		'posts_per_page'   => 1,
 		'fields'           => 'ids',
 		'no_found_rows'    => true,
-		'meta_key'         => '_micro_live_post_id',
+		'meta_key'         => MICROBLOG_META_LIVE_POST,
 		'meta_value'       => $post_id,
 		'suppress_filters' => true,
 	));
@@ -337,7 +337,7 @@ function mbfun_get_live_liveblog($post_id = null)
 
 function mbfun_get_live_liveblog_api_endpoint($id)
 {
-	return apply_filters('mlb_liveblog_api_endpoint', get_rest_url(null, "microlives/v1/liveblog/{$id}"), $id);
+	return apply_filters('mlb_liveblog_api_endpoint', get_rest_url(null, mbfun_rest_namespace() . "/liveblog/{$id}"), $id);
 }
 
 /* 连载可见性继承原文：仅公开可见或当前用户有权阅读的原文可取 feed。 */
@@ -477,7 +477,7 @@ function mbfun_get_live_entry_url($post = null)
 		$post = get_post($post);
 	}
 
-	$liveblog_id = get_post_meta($post->ID, '_micro_live_post_id', true);
+	$liveblog_id = get_post_meta($post->ID, MICROBLOG_META_LIVE_POST, true);
 
 	$url = add_query_arg('entry', $post->ID, get_permalink($liveblog_id));
 
@@ -734,7 +734,7 @@ function mbfun_get_live_entry_display_date()
 function mbfun_get_live_liveblogs_with_post_id($post_id)
 {
 
-	$meta_key = '_micro_live_post_id';
+	$meta_key = MICROBLOG_META_LIVE_POST;
 	$args = array(
 		'post_type'	=> array('post', 'page', 'micropost'),
 		'posts_per_page' => -1,

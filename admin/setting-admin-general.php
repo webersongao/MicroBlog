@@ -88,7 +88,7 @@ function microblog_general_data_sanitize($input)
 add_action('update_option_microblog_general_data', function () {
     mbfun_flush_settings_cache('general');
 
-    if (mbfun_get_general_option('mb_liveblog_regist', false) && !post_type_exists('microlive')) {
+    if (mbfun_get_general_option('mb_liveblog_regist', false) && !post_type_exists(mbfun_live_post_type())) {
         mbfun_update_microblog_display_module();
     }
 
@@ -174,7 +174,7 @@ function microblog_page_background_input()
         <?php esc_html_e('Enable (match the theme\'s single-page background)', MICROBLOG_DOMAIN); ?>
     </label>
     <p class="description">
-        <?php esc_html_e('Enabled: the "Microblog list (plugin)" page matches a standard KoneyGao page, with the same card background, spacing, rounded corners, shadow and article-list typography. Disabled: a plain WordPress page with no card background, using the plugin\'s default list styling. Other themes are not affected.', MICROBLOG_DOMAIN); ?>
+        <?php esc_html_e('Enabled: the "Microblog list (plugin)" page uses a card shell with spacing, rounded corners, shadow and article-list typography, following the current theme when it exposes matching styles. Disabled: a plain WordPress page with no card background, using the plugin\'s default list styling.', MICROBLOG_DOMAIN); ?>
     </p>
     <?php
 }

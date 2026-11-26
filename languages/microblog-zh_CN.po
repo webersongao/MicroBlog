@@ -889,8 +889,8 @@ msgid "Enable (match the theme's single-page background)"
 msgstr "开启（单页卡片背景）"
 
 #: admin/setting-admin-general.php
-msgid "Enabled: the \"Microblog list (plugin)\" page matches a standard KoneyGao page, with the same card background, spacing, rounded corners, shadow and article-list typography. Disabled: a plain WordPress page with no card background, using the plugin's default list styling. Other themes are not affected."
-msgstr "开启：微博List页面模板页面会附带浅灰卡片背景。关闭：普通页面样式，没有卡片背景。"
+msgid "Enabled: the \"Microblog list (plugin)\" page uses a card shell with spacing, rounded corners, shadow and article-list typography, following the current theme when it exposes matching styles. Disabled: a plain WordPress page with no card background, using the plugin's default list styling."
+msgstr "开启：「微博列表（插件）」页面使用卡片外壳，包含间距、圆角、阴影和文章列表排版；当前主题提供匹配样式时会跟随主题。关闭：普通 WordPress 页面样式，没有卡片背景，列表使用插件默认排版。"
 
 #: admin/setting-admin-liveblog.php
 #: liveblog/includes/live-metabox.php

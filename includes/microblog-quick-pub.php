@@ -47,9 +47,11 @@ function mbfun_handle_quick_micropost_submission()
 
     $content = isset($_POST['micropost_content']) ? wp_kses_post(wp_unslash($_POST['micropost_content'])) : '';
 
-    $min_length = (int) apply_filters('microblog_quickpub_min_length', 10);
+    $min_length = (int) apply_filters('microblog_quickpub_min_length', mbfun_list_defaults()['quickpub_min_length']);
+    $plain      = trim(wp_strip_all_tags($content));
+    $length     = function_exists('mb_strlen') ? mb_strlen($plain, 'UTF-8') : strlen($plain);
 
-    if (mb_strlen(trim(wp_strip_all_tags($content))) < $min_length) {
+    if ($length < $min_length) {
         mbfun_redirect_with_message(sprintf(
             __('❌ The microblog must be at least %d characters long!', MICROBLOG_DOMAIN),
             $min_length
@@ -58,7 +60,7 @@ function mbfun_handle_quick_micropost_submission()
 
     $title = isset($_POST['micropost_title']) ? sanitize_text_field(wp_unslash($_POST['micropost_title'])) : '';
 
-    if (use_block_editor_for_post_type('micropost')) {
+    if (use_block_editor_for_post_type(mbfun_post_type())) {
         $blocks = '';
 
         foreach (preg_split('/\R/u', $content) as $paragraph) {
@@ -77,7 +79,7 @@ function mbfun_handle_quick_micropost_submission()
     $post_id = wp_insert_post(array(
         'post_title'   => $title,
         'post_content' => $content,
-        'post_type'    => 'micropost',
+        'post_type'    => mbfun_post_type(),
         'post_status'  => 'publish',
     ), true);
 

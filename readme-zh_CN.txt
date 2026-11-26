@@ -41,9 +41,9 @@ MicroBlog 增加 `micropost` 内容类型，让短动态不与正式文章混在
 * URL 前缀：1–20 位小写字母或数字，留空则使用 `microposts`；修改后会自动刷新重写规则。
 * 「微博列表（插件）」页面模板是**默认的展示方式**，由本插件通过 `theme_page_templates` + `template_include` 注册，直接调用 `microblog_render_list()`（不经过短代码）；主题不提供、也不包装这个模板。
 * 微博List页面顺序：「工具 → MicroBlog 设置 → 基础设置 → 微博List页面顺序」可选择页面正文在列表之前（默认）还是之后；仅对「微博列表（插件）」页面模板生效，短代码与小工具不受影响。
-* 微博List单页背景：「工具 → MicroBlog 设置 → 基础设置 → 微博List单页背景」决定「微博列表（插件）」页面模板是否附带单页浅灰卡片背景。默认开启，并沿用 KoneyGao 的文章列表排版；关闭后为普通 WordPress 页面样式，没有卡片背景，列表使用插件默认排版。其他主题不受影响，短代码与小工具也不受影响。
-* 开启卡片背景时，KoneyGao 下微博列表标题正常态为柔和灰、hover 态为深色，字号 16px、字重 bold。
-* 开发者 filter：`microblog_page_content_before_list`（布尔）覆盖正文顺序，`microblog_page_background_enabled`（布尔）覆盖单页背景开关。模板不会往页面正文里注入任何内容。
+* 微博List单页背景：「工具 → MicroBlog 设置 → 基础设置 → 微博List单页背景」决定「微博列表（插件）」页面模板是否使用卡片外壳。默认开启，包含间距、圆角、阴影和文章列表排版；当前主题提供匹配样式时会跟随主题。关闭后为普通 WordPress 页面样式，没有卡片背景，列表使用插件默认排版。短代码与小工具不受影响。
+* 开启卡片外壳时，微博列表标题正常态为柔和灰、hover 态为深色，字号 16px、字重 bold。
+* 开发者 filter：`microblog_page_content_before_list`（布尔）覆盖正文顺序，`microblog_page_background_enabled`（布尔）覆盖单页背景开关，`microblog_theme_support` 覆盖面向主题的类名与模板路径，`microblog_config` 覆盖每页条数、分享地址等非持久化默认值。数据库键名、内容类型和 meta key 保持稳定。模板不会往页面正文里注入任何内容。
 * `[microblog]` 作为**可选短代码保留**，用于在文章或页面正文里内嵌微博流。可用属性：`null_text`（默认 `(none)`）、`use_excerpt`、`q`（附加 WP_Query 参数）。开启连载后，`[micro_liveblog endpoint="..."]` 或 `[micro_liveblog live_id="..."]` 用于渲染更新流。WordPress.org 允许插件注册短代码（Plugin Developer Handbook → Shortcodes），但不允许主题注册，所以配套主题一律使用页面模板。
 * 连载默认关闭；关闭不会删除已有条目和设置。文章列表的「连载显示」列有四种状态：未启用 / 隐藏 / 默认显示 / 自动刷新，只有最后一种会轮询，且浏览器标签页隐藏时自动暂停。
 * 「图片灯箱」选项保留条目中的每一张图片，并给无链接的图片补上媒体文件链接；若 Simple Lightbox 已启用，还会经其官方 slb_activate() 主动激活——页面模板与小工具直接输出 HTML、不经过 the_content，必须显式激活才能加载灯箱主脚本。该插件仍不是依赖。
@@ -57,7 +57,7 @@ MicroBlog 增加 `micropost` 内容类型，让短动态不与正式文章混在
 可以：「工具 → MicroBlog 设置 → 微博 → URL 前缀」。若链接出现 404，再保存一次「设置 → 固定链接」。
 
 = 支持区块编辑器和任意主题吗？ =
-都支持。内容类型跟随你的编辑器设置，样式与页面模板都由插件自带。KoneyGao 只额外提供可选的首页区块；插件模板在主题输出 `data-color-mode` / CSS 变量时自动跟随深浅色，其他主题回退到中性配色。在 KoneyGao 下可以用「微博List单页背景」开关关掉这套主题卡片外壳，回退成普通页面。
+都支持。内容类型跟随你的编辑器设置，样式与页面模板都由插件自带。KoneyGao 只额外提供可选的首页区块；插件模板在主题输出 `data-color-mode` / CSS 变量时自动跟随深浅色，其他主题回退到中性配色。可以用「微博List单页背景」开关关掉卡片外壳，回退成普通页面。
 
 = 卸载会删除内容吗？ =
 不会。`uninstall.php` 只删五个设置项，微博、连载内容、post meta 和 transient 都会保留，详见下一节。

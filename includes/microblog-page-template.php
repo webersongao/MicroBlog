@@ -5,11 +5,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('MICROBLOG_PAGE_TEMPLATE_SLUG', 'microblog-list.php');
-
 function microblog_register_page_template($templates)
 {
-    $templates[MICROBLOG_PAGE_TEMPLATE_SLUG] = __('Microblog list (plugin)', MICROBLOG_DOMAIN);
+    $templates[mbfun_page_template_slug()] = __('Microblog list (plugin)', MICROBLOG_DOMAIN);
     return $templates;
 }
 add_filter('theme_page_templates', 'microblog_register_page_template');
@@ -20,7 +18,7 @@ function microblog_is_page_template_request()
         return false;
     }
 
-    return MICROBLOG_PAGE_TEMPLATE_SLUG === get_page_template_slug(get_queried_object_id());
+    return mbfun_page_template_slug() === get_page_template_slug(get_queried_object_id());
 }
 
 /* 前台把模板文件指向插件目录 */
@@ -89,8 +87,8 @@ function microblog_page_content_before_list()
 function microblog_locate_theme_shell($kind)
 {
     $names = 'footer' === $kind
-        ? array('footer.php', 'template-parts/footer.php')
-        : array('header.php', 'template-parts/header.php');
+        ? (array) mbfun_theme_support('footer_templates')
+        : (array) mbfun_theme_support('header_templates');
 
     $dirs = array_unique(array_filter(array(get_stylesheet_directory(), get_template_directory())));
 

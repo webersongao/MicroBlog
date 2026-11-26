@@ -30,14 +30,14 @@ function mbfun_register_micropost_type($supports = array())
         $supports = array('title', 'editor', 'comments');
     }
 
-    register_post_type('micropost', array(
+    register_post_type(mbfun_post_type(), array(
         'label'       => __('Microblog', MICROBLOG_DOMAIN),
         'labels'      => mbfun_get_micropost_labels(),
         'has_archive' => true,
         'public'      => true,
         'menu_icon'   => 'dashicons-format-status',
         'menu_position' => 6,
-        'rest_base'   => 'microposts',
+        'rest_base'   => MICROBLOG_REST_BASE,
         'rewrite'     => array('slug' => mbfun_get_micropost_slug()),
         'supports'    => $supports,
         'show_in_rest' => use_block_editor_for_post_type('post'),
@@ -85,9 +85,9 @@ function mbfun_customize_main_query($query)
         return;
     }
 
-    if ('micropost' === $query->get('post_type')) {
+    if (mbfun_post_type() === $query->get('post_type')) {
         $per_feed = (int) get_option('posts_per_rss');
-        $query->set('posts_per_rss', $per_feed > 0 ? $per_feed : 10);
+        $query->set('posts_per_rss', $per_feed > 0 ? $per_feed : mbfun_list_defaults()['fallback_query_limit']);
 
         return;
     }
@@ -96,8 +96,8 @@ function mbfun_customize_main_query($query)
         return;
     }
 
-    if (!is_post_type_archive('micropost')) {
-        $query->set('post_type', array('post', 'micropost'));
+    if (!is_post_type_archive(mbfun_post_type())) {
+        $query->set('post_type', array('post', mbfun_post_type()));
     }
 
     add_filter('the_title', 'microblog_formart_micropost_feed_title', 10, 2);
@@ -107,7 +107,7 @@ add_action('pre_get_posts', 'mbfun_customize_main_query');
 /* Feed 中给微博标题加前缀 */
 function microblog_formart_micropost_feed_title($title, $post_id)
 {
-    if ('micropost' === get_post_type($post_id)) {
+    if (mbfun_post_type() === get_post_type($post_id)) {
         return __('[Microblog] ', MICROBLOG_DOMAIN) . $title;
     }
 
@@ -119,7 +119,7 @@ function mbfun_custom_microblog_rewrite_rule()
 {
     add_rewrite_rule(
         '^' . preg_quote(mbfun_get_micropost_slug(), '/') . '/([0-9]+)\.html/?$',
-        'index.php?post_type=micropost&p=$matches[1]',
+        'index.php?post_type=' . mbfun_post_type() . '&p=$matches[1]',
         'top'
     );
 }
@@ -128,7 +128,7 @@ add_action('init', 'mbfun_custom_microblog_rewrite_rule');
 /* 微博永久链接 */
 function mbfun_custom_microblog_permalink($permalink, $post)
 {
-    if ('micropost' !== get_post_type($post)) {
+    if (mbfun_post_type() !== get_post_type($post)) {
         return $permalink;
     }
 

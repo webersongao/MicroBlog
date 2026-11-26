@@ -256,12 +256,12 @@ function microblog_post_image_lightbox_input() {
     </label>
     <?php
     if (!defined('SLB_VERSION') && !class_exists('SLB_Lightbox') && current_user_can('install_plugins')) {
-        $slb_installed = file_exists(WP_PLUGIN_DIR . '/simple-lightbox/simple-lightbox.php');
+        $slb_basename = mbfun_find_plugin_basename('Simple Lightbox', 'simple-lightbox');
 
-        if ($slb_installed && current_user_can('activate_plugins')) {
-            $slb_url = wp_nonce_url(admin_url('plugins.php?action=activate&plugin=simple-lightbox%2Fsimple-lightbox.php'), 'activate-plugin_simple-lightbox/simple-lightbox.php');
+        if ($slb_basename && current_user_can('activate_plugins')) {
+            $slb_url = wp_nonce_url(admin_url('plugins.php?action=activate&plugin=' . rawurlencode($slb_basename)), 'activate-plugin_' . $slb_basename);
             $slb_label = __('Activate Simple Lightbox', MICROBLOG_DOMAIN);
-        } elseif (!$slb_installed) {
+        } elseif (!$slb_basename) {
             $slb_url = wp_nonce_url(admin_url('update.php?action=install-plugin&plugin=simple-lightbox'), 'install-plugin_simple-lightbox');
             $slb_label = __('Install Simple Lightbox', MICROBLOG_DOMAIN);
         } else {

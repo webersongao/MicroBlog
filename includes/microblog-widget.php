@@ -107,7 +107,7 @@ class Microblog_SideWidget extends WP_Widget
             $rss = get_site_url() . '/' . mbfun_get_micropost_slug() . '/feed';
 
             echo "<span class='microblog-widget-rss'><a target='_blank' href='" . esc_url($rss) . "' class='rss'>"
-                . "<img src='" . esc_url(site_url() . '/wp-includes/images/rss.png') . "' style='width: 18px; height: 18px;'></a></span>";
+                . "<img src='" . esc_url(includes_url('images/rss.png')) . "' style='width: 18px; height: 18px;'></a></span>";
         }
 
         echo $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

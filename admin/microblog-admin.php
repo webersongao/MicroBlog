@@ -32,7 +32,7 @@ function microblog_admin_needs_assets($hook)
         return false;
     }
 
-    return 'microlive' === $screen->post_type;
+    return mbfun_live_post_type() === $screen->post_type;
 }
 
 /* 加载后台资源 */

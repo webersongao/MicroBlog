@@ -4,24 +4,43 @@
 /* 配色令牌 */
 
 .microblog-shortcode,
-.microblog-widget {
-    --mb-text: #666;
-    --mb-text-faint: #767676;
+.microblog-widget,
+.mb-page-template {
+    --mb-text: var(--dm-text, #666);
+    --mb-text-faint: var(--dm-text-muted, #767676);
+    --mb-text-muted: var(--mb-text-faint);
+    --mb-text-strong: var(--dm-text-strong, #151515);
+    --mb-surface: var(--dm-surface, #fff);
+    --mb-border: var(--dm-border, #e6e6e6);
+    --mb-shadow-card: var(--dm-shadow-card, 0 5px 60px -10px rgba(0, 0, 0, .07));
     --mb-link: #21759b;
 }
 
 /* 插件设置里明确选深色 */
 .microblog-shortcode[data-mlb-color-mode="dark"],
-.microblog-widget[data-mlb-color-mode="dark"] {
+.microblog-widget[data-mlb-color-mode="dark"],
+body.mlb-theme-dark .mb-page-template {
     --mb-text: #b8b8b8;
     --mb-text-faint: #9a9a9a;
+    --mb-text-muted: var(--mb-text-faint);
+    --mb-text-strong: #ededed;
+    --mb-surface: #1a1a1a;
+    --mb-border: #2e2e2e;
+    --mb-shadow-card: none;
     --mb-link: #6cb2d1;
 }
 
 [data-color-mode="dark"] .microblog-shortcode[data-mlb-color-mode="auto"],
-[data-color-mode="dark"] .microblog-widget[data-mlb-color-mode="auto"] {
+[data-color-mode="dark"] .microblog-widget[data-mlb-color-mode="auto"],
+body.mlb-theme-dark .microblog-shortcode[data-mlb-color-mode="auto"],
+body.mlb-theme-dark .microblog-widget[data-mlb-color-mode="auto"] {
     --mb-text: #b8b8b8;
     --mb-text-faint: #9a9a9a;
+    --mb-text-muted: var(--mb-text-faint);
+    --mb-text-strong: #ededed;
+    --mb-surface: #1a1a1a;
+    --mb-border: #2e2e2e;
+    --mb-shadow-card: none;
     --mb-link: #6cb2d1;
 }
 
@@ -31,9 +50,17 @@
     [data-color-mode="auto"] .microblog-shortcode[data-mlb-color-mode="auto"],
     [data-color-mode="auto"] .microblog-widget[data-mlb-color-mode="auto"],
     html:not([data-color-mode]) .microblog-shortcode[data-mlb-color-mode="auto"],
-    html:not([data-color-mode]) .microblog-widget[data-mlb-color-mode="auto"] {
+    html:not([data-color-mode]) .microblog-widget[data-mlb-color-mode="auto"],
+    body.mlb-theme-auto .microblog-shortcode[data-mlb-color-mode="auto"],
+    body.mlb-theme-auto .microblog-widget[data-mlb-color-mode="auto"],
+    body.mlb-theme-auto .mb-page-template {
         --mb-text: #b8b8b8;
         --mb-text-faint: #9a9a9a;
+        --mb-text-muted: var(--mb-text-faint);
+        --mb-text-strong: #ededed;
+        --mb-surface: #1a1a1a;
+        --mb-border: #2e2e2e;
+        --mb-shadow-card: none;
         --mb-link: #6cb2d1;
     }
 }
@@ -61,7 +88,7 @@
 }
 
 .microblog-shortcode hr {
-    border-top-color: var(--dm-border, #e6e6e6);
+    border-top-color: var(--mb-border);
 }
 
 .mb-shortcode-post-bottom {

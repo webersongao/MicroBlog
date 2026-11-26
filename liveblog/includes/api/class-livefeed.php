@@ -15,7 +15,7 @@ class LiveFeed {
 	/* Register route */
 	public function register() {
 		register_rest_route(
-			'microlives/v1',
+			mbfun_rest_namespace(),
 			'/liveblog/(?P<id>\d+)',
 			array(
 				'methods'  => 'GET',

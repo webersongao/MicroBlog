@@ -7,7 +7,7 @@ if (! defined('ABSPATH')) {
 
 function mlb_add_meta_box()
 {
-	add_meta_box('mlb_entry_meta_box', __('Liveblog Entry - Source', MICROBLOG_DOMAIN), 'mlb_render_entry_meta_box', 'microlive', 'normal', 'high');
+	add_meta_box('mlb_entry_meta_box', __('Liveblog Entry - Source', MICROBLOG_DOMAIN), 'mlb_render_entry_meta_box', mbfun_live_post_type(), 'normal', 'high');
 }
 add_action('add_meta_boxes', 'mlb_add_meta_box');
 
@@ -41,9 +41,9 @@ function mlb_render_followup_title_meta_box($post)
 {
 	wp_nonce_field('mlb_followup_title_save_' . $post->ID, 'mlb_followup_title_nonce');
 
-	$value    = get_post_meta($post->ID, '_mlb_followup_title', true);
+	$value    = get_post_meta($post->ID, MICROBLOG_META_FOLLOWUP_TITLE, true);
 	$max      = mlb_followup_title_max_length();
-	$field_id = '_mlb_followup_title';
+	$field_id = MICROBLOG_META_FOLLOWUP_TITLE;
 
 	printf(
 		'<label class="screen-reader-text" for="%1$s">%2$s</label>',
@@ -83,20 +83,20 @@ function mlb_save_followup_title_meta_box($post_id, $post)
 		return;
 	}
 
-	$raw   = isset($_POST['_mlb_followup_title']) ? wp_unslash($_POST['_mlb_followup_title']) : '';
+	$raw   = isset($_POST[MICROBLOG_META_FOLLOWUP_TITLE]) ? wp_unslash($_POST[MICROBLOG_META_FOLLOWUP_TITLE]) : '';
 	$value = mlb_sanitize_followup_title($raw);
 
 	if ('' === $value) {
-		delete_post_meta($post_id, '_mlb_followup_title');
+		delete_post_meta($post_id, MICROBLOG_META_FOLLOWUP_TITLE);
 	} else {
-		update_post_meta($post_id, '_mlb_followup_title', $value);
+		update_post_meta($post_id, MICROBLOG_META_FOLLOWUP_TITLE, $value);
 	}
 }
 add_action('save_post', 'mlb_save_followup_title_meta_box', 10, 2);
 
 function mlb_entry_meta_box_fields()
 {
-	return apply_filters('mlb_entry_meta_box_fields_save', array('_micro_live_post_id'));
+	return apply_filters('mlb_entry_meta_box_fields_save', array(MICROBLOG_META_LIVE_POST));
 }
 
 /* 渲染条目 metabox */
@@ -111,7 +111,7 @@ function mlb_render_entry_meta_box()
 
 function mlb_render_entry_options($post_id)
 {
-	$liveblog = get_post_meta($post_id, '_micro_live_post_id', true);
+	$liveblog = get_post_meta($post_id, MICROBLOG_META_LIVE_POST, true);
 
 	if (empty($liveblog) && isset($_GET['mlb_parent'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 仅读取用于预填。
 		$prefill = absint($_GET['mlb_parent']);
@@ -125,7 +125,7 @@ function mlb_render_entry_options($post_id)
 
 	do_action('mlb_before_entry_options', $post_id);
 ?>
-	<?php if (get_post_meta($post_id, '_micro_live_needs_parent', true)) { ?>
+	<?php if (get_post_meta($post_id, MICROBLOG_META_NEEDS_PARENT, true)) { ?>
 		<div class="notice notice-error inline">
 			<p><strong><?php esc_html_e('The last publish attempt was blocked.', MICROBLOG_DOMAIN); ?></strong>
 				<?php esc_html_e('A liveblog entry must be linked to a parent liveblog before it can be published. Pick a liveblog below, then publish again.', MICROBLOG_DOMAIN); ?></p>
@@ -173,11 +173,11 @@ function mlb_entry_meta_box_save($post_id, $post)
 		return;
 	}
 
-	if ('revision' === $post->post_type || ! current_user_can('edit_post', $post_id) || 'microlive' !== $post->post_type) {
+	if ('revision' === $post->post_type || ! current_user_can('edit_post', $post_id) || mbfun_live_post_type() !== $post->post_type) {
 		return;
 	}
 
-	$old_liveblog = (int) get_post_meta($post_id, '_micro_live_post_id', true);
+	$old_liveblog = (int) get_post_meta($post_id, MICROBLOG_META_LIVE_POST, true);
 
 	foreach (mlb_entry_meta_box_fields() as $field) {
 		if (! empty($_POST[$field])) {
@@ -190,7 +190,7 @@ function mlb_entry_meta_box_save($post_id, $post)
 
 	do_action('mlb_entry_save', $post_id, $post);
 
-	$liveblog = get_post_meta($post_id, '_micro_live_post_id', true);
+	$liveblog = get_post_meta($post_id, MICROBLOG_META_LIVE_POST, true);
 
 	if (empty($liveblog)) {
 		mlb_queue_entry_error_notice(
@@ -198,13 +198,13 @@ function mlb_entry_meta_box_save($post_id, $post)
 		);
 	} elseif (! get_post($liveblog)
 		|| ! in_array(get_post_type($liveblog), (array) mbfun_get_live_supported_post_types(), true)) {
-		delete_post_meta($post_id, '_micro_live_post_id');
+		delete_post_meta($post_id, MICROBLOG_META_LIVE_POST);
 
 		mlb_queue_entry_error_notice(
 			__('The selected liveblog no longer exists. The link has been cleared; please pick a liveblog again.', MICROBLOG_DOMAIN)
 		);
 	} else {
-		delete_post_meta($post_id, '_micro_live_needs_parent');
+		delete_post_meta($post_id, MICROBLOG_META_NEEDS_PARENT);
 
 		do_action('mlb_purge_feed_cache', $liveblog);
 
@@ -236,11 +236,11 @@ function mlb_queue_entry_error_notice($message)
 
 function mlb_entry_purge_parent_feed($post_id)
 {
-	if ('microlive' !== get_post_type($post_id)) {
+	if (mbfun_live_post_type() !== get_post_type($post_id)) {
 		return;
 	}
 
-	$liveblog = get_post_meta($post_id, '_micro_live_post_id', true);
+	$liveblog = get_post_meta($post_id, MICROBLOG_META_LIVE_POST, true);
 
 	if (empty($liveblog)) {
 		return;
@@ -262,7 +262,7 @@ function mlb_enforce_entry_parent($post_id, $post)
 		return;
 	}
 
-	if ('microlive' !== get_post_type($post_id) || 'publish' !== get_post_status($post_id)) {
+	if (mbfun_live_post_type() !== get_post_type($post_id) || 'publish' !== get_post_status($post_id)) {
 		return;
 	}
 
@@ -270,7 +270,7 @@ function mlb_enforce_entry_parent($post_id, $post)
 		return;
 	}
 
-	if (! empty(get_post_meta($post_id, '_micro_live_post_id', true))) {
+	if (! empty(get_post_meta($post_id, MICROBLOG_META_LIVE_POST, true))) {
 		return;
 	}
 
@@ -281,7 +281,7 @@ function mlb_enforce_entry_parent($post_id, $post)
 		'post_status' => 'draft',
 	));
 
-	update_post_meta($post_id, '_micro_live_needs_parent', '1');
+	update_post_meta($post_id, MICROBLOG_META_NEEDS_PARENT, '1');
 
 	$busy = false;
 
@@ -301,13 +301,13 @@ function mlb_render_needs_parent_notice()
 
 	$screen = get_current_screen();
 
-	if (! $screen || 'post' !== $screen->base || 'microlive' !== $screen->post_type) {
+	if (! $screen || 'post' !== $screen->base || mbfun_live_post_type() !== $screen->post_type) {
 		return;
 	}
 
 	$post_id = isset($_GET['post']) ? absint($_GET['post']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 仅读取用于展示。
 
-	if (! $post_id || ! get_post_meta($post_id, '_micro_live_needs_parent', true)) {
+	if (! $post_id || ! get_post_meta($post_id, MICROBLOG_META_NEEDS_PARENT, true)) {
 		return;
 	}
 
@@ -438,9 +438,9 @@ function mlb_handle_toggle_liveblog()
 	}
 
 	if ('off' === $state) {
-		delete_post_meta($post_id, '_micro_post_live_enable');
+		delete_post_meta($post_id, MICROBLOG_META_LIVE_ENABLE);
 	} else {
-		update_post_meta($post_id, '_micro_post_live_enable', $state);
+		update_post_meta($post_id, MICROBLOG_META_LIVE_ENABLE, $state);
 	}
 
 	do_action('mlb_purge_feed_cache', $post_id);
@@ -467,7 +467,7 @@ function mlb_get_editor_parent_source($post = null)
 	$parent_id = 0;
 
 	if ($post instanceof WP_Post) {
-		$parent_id = (int) get_post_meta($post->ID, '_micro_live_post_id', true);
+		$parent_id = (int) get_post_meta($post->ID, MICROBLOG_META_LIVE_POST, true);
 	}
 
 	if (! $parent_id && isset($_GET['mlb_parent'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 仅读取用于显示。
@@ -501,12 +501,12 @@ function mlb_enqueue_editor_parent_info($hook)
 
 	$screen = function_exists('get_current_screen') ? get_current_screen() : null;
 
-	if (! $screen || 'microlive' !== $screen->post_type) {
+	if (! $screen || mbfun_live_post_type() !== $screen->post_type) {
 		return;
 	}
 
 	/* 经典编辑器没有文档侧栏，SlotFill 也无从挂载 */
-	if (! function_exists('use_block_editor_for_post_type') || ! use_block_editor_for_post_type('microlive')) {
+	if (! function_exists('use_block_editor_for_post_type') || ! use_block_editor_for_post_type(mbfun_live_post_type())) {
 		return;
 	}
 
